@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BC SPORT">
+<meta name="theme-color" content="#160B2C">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23160B2C'/%3E%3Ctext x='256' y='340' font-family='sans-serif' font-size='220' font-weight='800' fill='%23A277FF' text-anchor='middle'%3EBC%3C/text%3E%3C/svg%3E">
+<title>BC SPORT</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ==================== TOKENS (BODY CLUB COLORS) ==================== */
+:root {
+  --bg: #130A26;          /* Глубокий фиолетовый (темнее лого) */
+  --card: #1C1136;        /* Фон карточек */
+  --card-2: #251746;      /* Вторичный фон */
+  --card-3: #33205C;      /* Третичный фон */
+  --accent: #8A52C9;      /* Основной фиолетовый из лого */
+  --accent-2: #A277FF;    /* Светлый фиолетовый */
+  --accent-dim: rgba(138, 82, 201, 0.15);
+  --accent-glow: rgba(138, 82, 201, 0.4);
+  --text: #FFFFFF;
+  --text-secondary: #B4A5CC; /* Светло-серый с фиолетовым оттенком */
+  --text-tertiary: rgba(180, 165, 204, 0.5);
+  --border: rgba(162, 119, 255, 0.15); /* Тонкая фиолетовая рамка */
+  --border-strong: rgba(162, 119, 255, 0.3);
+  --danger: #FF453A;
+  --danger-dim: rgba(255, 69, 58, 0.12);
+  --success: #4ADE80;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-height: 62px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  overflow-x: hidden; min-height: 100vh;
+}
+input, select, textarea, button { font-family: inherit; }
+input, select, textarea { font-size: 16px; /* Отключает зум на iOS */ }
+button { cursor: pointer; }
+
+/* ==================== LAYOUT ==================== */
+.app {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100vh;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 8px);
+}
+.screen { display: none; padding: 0 16px; animation: fadeIn .22s ease; }
+.screen.active { display: block; }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px);} to{opacity:1;transform:translateY(0);} }
+@keyframes slideUp { from{transform:translateY(24px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+@keyframes scaleIn { from{transform:scale(.94);opacity:0;} to{transform:scale(1);opacity:1;} }
+@keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+
+.app-header { padding: 20px 4px 12px; }
+.logo { font-size: 12px; font-weight: 800; letter-spacing: 3px; color: var(--accent-2); margin-bottom: 10px; text-transform: uppercase; }
+.date-line { color: var(--text-secondary); font-size: 13px; text-transform: capitalize; margin-bottom: 2px; }
+.greeting { font-size: 26px; font-weight: 700; letter-spacing: -0.6px; margin: 0; line-height: 1.2; }
+
+.card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); }
+.card-hd { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 12px; }
+
+/* ==================== BUTTONS ==================== */
+.btn-primary {
+  width: 100%; min-height: 52px; background: var(--accent); color: #fff; border: none;
+  border-radius: 16px; font-size: 16px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .12s ease, background .15s ease;
+  box-shadow: 0 8px 24px var(--accent-glow);
+}
+.btn-primary:active { transform: scale(.98); background: #7B46B8; }
+.btn-secondary {
+  width: 100%; min-height: 48px; background: var(--card-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 14px;
+  font-size: 15px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background .15s;
+}
+.btn-secondary:active { background: var(--card-3); }
+.btn-danger-outline {
+  width: 100%; min-height: 48px; background: var(--danger-dim); color: var(--danger);
+  border: 1px solid rgba(255, 69, 58, 0.22); border-radius: 14px;
+  font-size: 15px; font-weight: 500;
+}
+.btn-danger-outline:active { background: rgba(255,69,58,.2); }
+.btn-text-accent { background: transparent; border: none; color: var(--accent-2); font-size: 15px; font-weight: 600; border-radius: 10px; }
+
+.icon-btn {
+  width: 44px; height: 44px; background: transparent; border: none; color: var(--text);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 12px; flex-shrink: 0;
+}
+.icon-btn:active { background: var(--card-2); }
+.icon-btn svg { width: 22px; height: 22px; }
+.rest-icon-btn { color: var(--accent-2); }
+
+/* ==================== BOTTOM NAV ==================== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px; height: calc(var(--nav-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(19, 10, 38, 0.85);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-top: 1px solid var(--border);
+  display: flex; z-index: 100;
+}
+.bottom-nav button {
+  flex: 1; background: transparent; border: none; color: var(--text-tertiary);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 10px; font-weight: 500; padding: 6px 0;
+  transition: color .15s;
+}
+.bottom-nav button svg { width: 22px; height: 22px; }
+.bottom-nav button.active { color: var(--accent-2); }
+
+/* ==================== HOME ==================== */
+.hero-start { padding: 22px; background: linear-gradient(140deg, #241545 0%, #1C1136 100%); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; }
+.hero-start-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; font-weight: 500; }
+
+.active-banner {
+  padding: 18px;
+  background: linear-gradient(135deg, rgba(138,82,201,0.3) 0%, rgba(138,82,201,0.1) 100%);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 12px;
+  animation: slideUp .3s ease; cursor: pointer;
+}
+.active-banner-icon { width: 42px; height: 42px; background: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+.active-banner-icon svg { width: 22px; height: 22px; }
+.active-banner-info { flex: 1; min-width: 0; }
+.active-banner-label { font-size: 11px; color: var(--accent-2); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
+.active-banner-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.active-banner-time { font-size: 12px; color: var(--text-secondary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.stats-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stat-mini { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+.stat-mini-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; }
+.stat-mini-value { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat-mini-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+.stat-mini-wide { grid-column: span 2; }
+
+.workout-mini { cursor: pointer; transition: background .15s; }
+.workout-mini:active { background: var(--card-2); }
+.workout-mini-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+.workout-mini-date { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.workout-mini-meta { display: flex; gap: 14px; font-size: 11px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+
+.progress-track { height: 8px; background: var(--card-2); border-radius: 4px; overflow: hidden; margin: 4px 0 8px; }
+.progress-fill { height: 100%; background: var(--accent-2); border-radius: 4px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+.progress-label { font-size: 12px; color: var(--text-secondary); }
+
+/* ==================== OVERLAYS & SHEETS ==================== */
+.overlay {
+  position: fixed; inset: 0; background: var(--bg); z-index: 500;
+  display: flex; flex-direction: column;
+  padding-top: var(--safe-top);
+  max-width: 430px; margin: 0 auto; left: 0; right: 0;
+  animation: slideUp .24s ease;
+}
+.overlay[hidden] { display: none !important; }
+
+.sheet-header {
+  display: flex; align-items: center; padding: 8px 10px; gap: 4px;
+  min-height: 56px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.overlay-title { flex: 1; text-align: center; font-size: 16px; font-weight: 600; padding: 0 8px; }
+
+.active-header {
+  display: flex; align-items: center; padding: 6px 6px; gap: 2px;
+  min-height: 52px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.workout-name-input {
+  flex: 1; min-width: 0; background: transparent; border: none;
+  color: var(--text); font-size: 16px; font-weight: 600;
+  text-align: center; padding: 8px 4px; outline: none;
+}
+.workout-name-input:focus { background: var(--card-2); border-radius: 10px; }
+
+.timer-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; gap: 12px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.timer-display {
+  font-size: 26px; font-weight: 700;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.8px;
+  color: var(--accent-2);
+}
+.btn-pause {
+  background: var(--card-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 16px; font-size: 13px; font-weight: 500; min-height: 36px;
+}
+.btn-pause.paused { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.active-body { flex: 1; overflow-y: auto; padding: 12px 16px; -webkit-overflow-scrolling: touch; }
+.active-footer {
+  padding: 10px 16px; padding-bottom: calc(10px + var(--safe-bottom));
+  border-top: 1px solid var(--border); background: var(--bg);
+  display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+}
+
+/* ==================== ACTIVE EXERCISE ==================== */
+.ex-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; transition: all .2s; }
+.ex-card.completed { border-color: var(--border-strong); background: linear-gradient(180deg, rgba(138,82,201,0.08), var(--card)); }
+.ex-card-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ex-thumb {
+  width: 46px; height: 46px; border-radius: 10px; background: var(--card-2);
+  overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.ex-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.ex-thumb-ph {
+  font-size: 18px; font-weight: 700; color: var(--accent-2);
+  background: linear-gradient(135deg, rgba(162,119,255,0.2), rgba(162,119,255,0.05));
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  text-transform: uppercase;
+}
+.ex-info { flex: 1; min-width: 0; }
+.ex-name-input {
+  background: transparent; border: none; color: var(--text);
+  font-size: 15px; font-weight: 600; padding: 2px 0; outline: none; width: 100%; min-width: 0;
+}
+.ex-name-input:focus { background: var(--card-2); border-radius: 6px; padding: 2px 6px; }
+.ex-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 600; color: var(--accent-2);
+  background: var(--accent-dim); padding: 3px 8px; border-radius: 6px; margin-top: 4px;
+}
+.ex-action {
+  width: 32px; height: 32px; background: transparent; border: none;
+  color: var(--text-tertiary); display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; flex-shrink: 0;
+}
+.ex-action:active { background: var(--card-2); }
+.ex-action svg { width: 16px; height: 16px; }
+
+/* ==================== SETS ==================== */
+.set-head, .set-row { display: grid; gap: 6px; align-items: center; padding: 4px 0; }
+.set-head { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .4px; padding: 6px 0 4px; }
+.set-head > span { text-align: center; }
+.set-num { font-size: 13px; font-weight: 600; color: var(--text-tertiary); text-align: center; font-variant-numeric: tabular-nums; }
+.set-input {
+  width: 100%; background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 6px; color: var(--text);
+  font-size: 16px; text-align: center; font-variant-numeric: tabular-nums;
+  outline: none; -moz-appearance: textfield; -webkit-appearance: none; appearance: none;
+}
+.set-input::-webkit-outer-spin-button, .set-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.set-input:focus { border-color: var(--accent); }
+.set-row.done .set-input { color: var(--text-secondary); background: rgba(138,82,201,0.1); border-color: var(--border-strong); }
+
+.set-check {
+  width: 42px; height: 42px; border-radius: 10px;
+  border: 1.5px solid var(--border-strong); background: transparent;
+  color: var(--text-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  transition: all .18s ease; flex-shrink: 0;
+}
+.set-check:active { transform: scale(.94); }
+.set-check.done { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+.set-check svg { width: 20px; height: 20px; }
+
+.set-actions { display: flex; gap: 8px; margin-top: 8px; }
+.btn-set-add {
+  flex: 1; background: transparent; border: 1px dashed var(--border-strong);
+  border-radius: 10px; padding: 10px; color: var(--text-secondary);
+  font-size: 13px; font-weight: 500; min-height: 42px;
+}
+.btn-set-add:active { background: var(--card-2); }
+.btn-set-copy { background: transparent; border: none; color: var(--text-tertiary); font-size: 12px; padding: 4px 8px; }
+
+.btn-complete-ex {
+  width: 100%; min-height: 44px; margin-top: 12px;
+  background: rgba(74,222,128,0.12); color: var(--success);
+  border: 1px solid rgba(74,222,128,0.25); border-radius: 12px;
+  font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-complete-ex:active { background: rgba(74,222,128,0.2); }
+.btn-complete-ex svg { width: 18px; height: 18px; }
+
+/* ==================== EMPTY / LIST ==================== */
+.empty { text-align: center; padding: 48px 20px; color: var(--text-secondary); }
+.empty-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-tertiary); }
+.empty-icon svg { width: 26px; height: 26px; }
+.empty-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.empty-text { font-size: 13px; line-height: 1.5; }
+
+.search-bar { padding: 12px 16px 4px; flex-shrink: 0; }
+.search-input { width: 100%; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; color: var(--text); outline: none; }
+.search-input:focus { border-color: var(--accent); }
+
+.category-chips { display: flex; gap: 6px; padding: 8px 16px 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-shrink: 0; }
+.category-chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; background: var(--card-2); border: 1px solid var(--border); border-radius: 100px; padding: 7px 14px; color: var(--text-secondary); font-size: 13px; font-weight: 500; white-space: nowrap; min-height: 34px; transition: all .15s; }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.list-body { flex: 1; overflow-y: auto; padding: 0 16px 24px; -webkit-overflow-scrolling: touch; }
+.list-item { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 8px; cursor: pointer; min-height: 68px; transition: background .15s; }
+.list-item:active { background: var(--card-2); }
+.list-thumb { width: 50px; height: 50px; border-radius: 10px; overflow: hidden; flex-shrink: 0; background: var(--card-2); display: flex; align-items: center; justify-content: center; }
+.list-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.list-thumb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(162,119,255,0.2), rgba(162,119,255,0.05)); color: var(--accent-2); font-size: 20px; font-weight: 700; text-transform: uppercase; }
+.list-info { flex: 1; min-width: 0; }
+.list-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-sub { font-size: 12px; color: var(--text-secondary); }
+.list-fav { width: 40px; height: 40px; background: transparent; border: none; color: var(--text-tertiary); display: flex; align-items: center; justify-content: center; border-radius: 10px; flex-shrink: 0; }
+.list-fav.active { color: var(--accent-2); }
+.list-fav svg { width: 20px; height: 20px; }
+
+/* ==================== EDITOR ==================== */
+.editor-body, .config-body, .summary-body, .detail-body { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 24px; -webkit-overflow-scrolling: touch; }
+.photo-uploader { position: relative; width: 100%; height: 180px; border-radius: var(--radius-sm); background: var(--card-2); border: 1.5px dashed var(--border-strong); overflow: hidden; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.photo-preview { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-tertiary); font-size: 13px; font-weight: 500; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.photo-remove { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; background: rgba(0,0,0,.6); backdrop-filter: blur(10px); color: #fff; border: none; border-radius: 50%; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .5px; margin-top: 16px; margin-bottom: 8px; }
+.select { width: 100%; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; color: var(--text); outline: none; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23B4A5CC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.select:focus { border-color: var(--accent); }
+
+.config-ex-hd { display: flex; gap: 14px; align-items: center; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; }
+.config-ex-hd .ex-thumb { width: 60px; height: 60px; }
+.config-ex-hd-info { flex: 1; min-width: 0; }
+.config-ex-hd-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.config-ex-hd-cat { font-size: 12px; color: var(--text-secondary); }
+.config-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.config-field { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+.config-field label { display: block; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; font-weight: 600; }
+.config-field input { width: 100%; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; color: var(--text); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; }
+.config-field input::-webkit-outer-spin-button, .config-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.config-field input:focus { border-color: var(--accent); }
+.config-field.full { grid-column: span 2; }
+
+/* ==================== SUMMARY & DETAIL ==================== */
+.summary-hero { text-align: center; padding: 20px 16px 24px; }
+.summary-hero-icon { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 20px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px var(--accent-glow); }
+.summary-hero-icon svg { width: 32px; height: 32px; color: #fff; }
+.summary-hero-title { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 4px; }
+.summary-hero-sub { font-size: 13px; color: var(--text-secondary); }
+.summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.summary-stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+.summary-stat-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; }
+.summary-stat-value { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+.summary-stat-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+.summary-ex { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; }
+.summary-ex-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.summary-ex-hd .ex-thumb { width: 40px; height: 40px; }
+.summary-ex-name { font-size: 14px; font-weight: 600; flex: 1; min-width: 0; }
+.summary-set { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.summary-set.done { color: var(--text); }
+
+.detail-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.detail-meta-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+.detail-meta-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+.detail-meta-value { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ==================== REST PANEL ==================== */
+.rest-panel { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: var(--card); border-radius: 24px 24px 0 0; border-top: 1px solid var(--border-strong); padding: 14px 16px; padding-bottom: calc(16px + var(--safe-bottom)); z-index: 700; animation: slideUp .28s ease; box-shadow: 0 -12px 40px rgba(0,0,0,.5); }
+.rest-panel[hidden] { display: none !important; }
+.rest-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rest-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .8px; }
+.rest-timer-ring { text-align: center; padding: 12px 0 16px; }
+.rest-time { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; color: var(--accent-2); line-height: 1; transition: color .3s; }
+.rest-timer-ring.done .rest-time { color: var(--success); animation: pulse 1s ease infinite; }
+.rest-state { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+.rest-presets { display: flex; gap: 6px; margin-bottom: 12px; }
+.rest-presets button { flex: 1; min-height: 44px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; font-weight: 500; transition: all .15s; }
+.rest-presets button:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.rest-custom { display: flex; gap: 8px; margin-bottom: 10px; }
+.rest-custom input { flex: 1; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; color: var(--text); font-size: 16px; outline: none; text-align: center; -moz-appearance: textfield; }
+.rest-custom input::-webkit-outer-spin-button, .rest-custom input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rest-custom input:focus { border-color: var(--accent); }
+.rest-custom .btn-secondary { flex: 0 0 auto; width: auto; padding: 0 20px; }
+.rest-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rest-controls button { width: 100%; }
+
+/* ==================== STATS ==================== */
+.period-selector { display: flex; gap: 4px; background: var(--card); padding: 4px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+.period-selector button { flex: 1; background: transparent; border: none; color: var(--text-secondary); font-size: 12px; font-weight: 500; padding: 9px 4px; border-radius: 9px; min-height: 36px; transition: all .15s; }
+.period-selector button.active { background: var(--card-2); color: var(--text); }
+.stats-big-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.chart-wrap { position: relative; height: 180px; margin-top: 10px; }
+.pr-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.pr-line { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: var(--text-secondary); }
+.pr-line strong { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+
+/* ==================== ONBOARDING ==================== */
+#overlay-onboarding {
+  background: var(--bg);
+  z-index: 3000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.onboard-card {
+  background: var(--card);
+  padding: 30px 24px;
+  border-radius: 24px;
+  width: 100%; max-width: 340px;
+  border: 1px solid var(--border-strong);
+  text-align: center;
+  animation: scaleIn .3s ease;
+}
+.onboard-icon {
+  width: 64px; height: 64px;
+  margin: 0 auto 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px var(--accent-glow);
+}
+.onboard-icon svg { width: 32px; height: 32px; color: #fff; }
+.onboard-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.onboard-text { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5; }
+.onboard-input {
+  width: 100%;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.onboard-input:focus { border-color: var(--accent); }
+
+/* ==================== MODAL & TOAST ==================== */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .18s ease; }
+.modal[hidden] { display: none !important; }
+.modal-content { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 22px; max-width: 340px; width: 100%; animation: scaleIn .22s ease; }
+.modal-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+.modal-text { font-size: 14px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 8px; }
+.btn-modal-cancel, .btn-modal-ok { flex: 1; min-height: 46px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.btn-modal-cancel { background: var(--card-2); color: var(--text); }
+.btn-modal-ok { background: var(--accent); color: #fff; }
+.btn-modal-ok.danger { background: var(--danger); }
+.toast { position: fixed; bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px); left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(28,17,54,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border-strong); color: var(--text); padding: 12px 20px; border-radius: 14px; font-size: 14px; font-weight: 500; z-index: 2000; opacity: 0; transition: opacity .25s ease, transform .25s ease; pointer-events: none; max-width: 90%; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ОНБОРДИНГА (ПРИВЕТСТВИЕ) -->
+<div class="overlay" id="overlay-onboarding" hidden>
+  <div class="onboard-card">
+    <div class="onboard-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div class="onboard-title">Добро пожаловать!</div>
+    <div class="onboard-text">Давай познакомимся, чтобы приложение могло обращаться к тебе по имени.</div>
+    <input type="text" class="onboard-input" id="onb-name" placeholder="Твоё имя" maxlength="25">
+    <input type="number" class="onboard-input" id="onb-age" placeholder="Возраст (лет)" min="10" max="100" inputmode="numeric">
+    <button class="btn-primary" id="btn-onb-save" style="margin-top:10px;">Продолжить</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ГЛАВНАЯ -->
+  <main class="screen active" id="screen-home">
+    <header class="app-header">
+      <div class="logo">BC SPORT</div>
+      <div class="date-line" id="home-date"></div>
+      <h1 class="greeting" id="home-greeting">Привет</h1>
+    </header>
+    <div id="home-content"></div>
+  </main>
+
+  <!-- ИСТОРИЯ -->
+  <main class="screen" id="screen-history">
+    <header class="app-header">
+      <h1 class="greeting">История</h1>
+      <div class="date-line" id="history-count"></div>
+    </header>
+    <div id="history-content"></div>
+  </main>
+
+  <!-- СТАТИСТИКА -->
+  <main class="screen" id="screen-stats">
+    <header class="app-header">
+      <h1 class="greeting">Статистика</h1>
+    </header>
+    <div id="stats-content"></div>
+  </main>
+
+  <!-- ПРОФИЛЬ -->
+  <main class="screen" id="screen-profile">
+    <header class="app-header">
+      <h1 class="greeting">Профиль</h1>
+    </header>
+    <div id="profile-content"></div>
+  </main>
+
+  <!-- НИЖНЕЕ МЕНЮ -->
+  <nav class="bottom-nav">
+    <button data-tab="home" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+      <span>Главная</span>
+    </button>
+    <button data-tab="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>История</span>
+    </button>
+    <button data-tab="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>
+      <span>Статистика</span>
+    </button>
+    <button data-tab="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Профиль</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ЭКРАН ТРЕНИРОВКИ -->
+<div class="overlay" id="overlay-active" hidden>
+  <div class="active-header">
+    <button class="icon-btn" id="btn-close-active" aria-label="Свернуть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <input type="text" class="workout-name-input" id="active-name" placeholder="Название" maxlength="60">
+    <button class="icon-btn rest-icon-btn" id="btn-open-rest" aria-label="Отдых">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+    </button>
+  </div>
+  <div class="timer-bar">
+    <div class="timer-display" id="active-timer">00:00:00</div>
+    <button class="btn-pause" id="btn-pause">Пауза</button>
+  </div>
+  <div class="active-body" id="active-body"></div>
+  <div class="active-footer">
+    <button class="btn-secondary btn-add-ex" id="btn-add-ex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:18px;height:18px;margin-right:6px;"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить упражнение
+    </button>
+    <button class="btn-danger-outline" id="btn-finish-workout">Завершить тренировку</button>
+  </div>
+</div>
+
+<!-- ВЫБОР УПРАЖНЕНИЙ -->
+<div class="overlay" id="overlay-picker" hidden>
+  <div class="sheet-header">
+    <button class="icon-btn" id="btn-close-picker" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="overlay-title" id="picker-title">Упражнения</div>
+    <button class="icon-btn" id="btn-create-ex" aria-label="Создать">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <div class="search-bar"><input type="text" id="picker-search" class="search-input" placeholder="Поиск упражнений..." autocomplete="off"></div>
+  <div class="category-chips" id="picker-categories"></div>
+  <div class="list-body" id="picker-list"></div>
+</div>
+
+<!-- РЕДАКТОР УПРАЖНЕНИЙ -->
+<div class="overlay" id="overlay-editor" hidden>
+  <div class="sheet-header">
+    <button class="icon-btn" id="btn-close-editor" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="overlay-title" id="editor-title">Упражнение</div>
+    <button class="btn-text-accent" id="btn-save-ex" style="padding:0 12px;min-height:44px;">Сохранить</button>
+  </div>
+  <div class="editor-body">
+    <div class="photo-uploader" id="photo-uploader">
+      <input type="file" accept="image/*" id="photo-input" hidden>
+      <div class="photo-preview" id="photo-preview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;opacity:.5;"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Добавить фото</span>
+      </div>
+      <button class="photo-remove" id="photo-remove" hidden>×</button>
+    </div>
+    <label class="field-label">Название</label>
+    <input type="text" class="search-input" id="editor-name" placeholder="Например: Жим лёжа" maxlength="60">
+    <label class="field-label">Категория</label>
+    <select class="select" id="editor-cat">
+      <option value="chest">Грудь</option>
+      <option value="back">Спина</option>
+      <option value="shoulders">Плечи</option>
+      <option value="biceps">Бицепс</option>
+      <option value="triceps">Трицепс</option>
+      <option value="legs">Ноги</option>
+      <option value="abs">Пресс</option>
+      <option value="cardio">Кардио</option>
+      <option value="other">Другое</option>
+    </select>
+    <label class="field-label">Тип упражнения</label>
+    <select class="select" id="editor-type">
+      <option value="weighted">С отягощением (вес + повторы)</option>
+      <option value="bodyweight">С собственным весом (повторы)</option>
+      <option value="cardio">Кардио (дистанция + время)</option>
+      <option value="timed">На время (секунды)</option>
+    </select>
+    <label class="field-label">Заметка (необязательно)</label>
+    <textarea class="search-input" id="editor-notes" rows="2" placeholder="Техника, ощущения..." style="resize:none;font-family:inherit;"></textarea>
+    <button class="btn-danger-outline" id="btn-delete-ex" style="margin-top:20px;" hidden>Удалить упражнение</button>
+  </div>
+</div>
+
+<!-- НАСТРОЙКА УПРАЖНЕНИЯ ПЕРЕД ТРЕНИРОВКОЙ -->
+<div class="overlay" id="overlay-config" hidden>
+  <div class="sheet-header">
+    <button class="icon-btn" id="btn-close-config" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="overlay-title">Настройка</div>
+    <div style="width:44px"></div>
+  </div>
+  <div class="config-body" id="config-body"></div>
+  <div class="active-footer">
+    <button class="btn-primary" id="btn-config-confirm">Добавить в тренировку</button>
+  </div>
+</div>
+
+<!-- ИТОГИ ТРЕНИРОВКИ -->
+<div class="overlay" id="overlay-summary" hidden>
+  <div class="sheet-header">
+    <div style="width:44px"></div>
+    <div class="overlay-title">Тренировка завершена</div>
+    <div style="width:44px"></div>
+  </div>
+  <div class="summary-body" id="summary-body"></div>
+  <div class="active-footer">
+    <button class="btn-primary" id="btn-save-workout">Сохранить тренировку</button>
+    <button class="btn-text-danger" id="btn-discard-workout" style="width:100%;margin-top:8px;min-height:44px;color:var(--danger);">Удалить тренировку</button>
+  </div>
+</div>
+
+<!-- ДЕТАЛИ ИСТОРИИ -->
+<div class="overlay" id="overlay-detail" hidden>
+  <div class="sheet-header">
+    <button class="icon-btn" id="btn-close-detail" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="overlay-title" id="detail-title">Тренировка</div>
+    <button class="icon-btn" id="btn-delete-workout" aria-label="Удалить">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+    </button>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+  <div class="active-footer">
+    <button class="btn-secondary" id="btn-repeat-workout">Повторить тренировку</button>
+  </div>
+</div>
+
+<!-- ТАЙМЕР ОТДЫХА -->
+<div class="rest-panel" id="rest-panel" hidden>
+  <div class="rest-head">
+    <div class="rest-label">Отдых</div>
+    <button class="icon-btn" id="btn-close-rest" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="rest-timer-ring" id="rest-ring">
+    <div class="rest-time" id="rest-time">--:--</div>
+    <div class="rest-state" id="rest-state">Готов к старту</div>
+  </div>
+  <div class="rest-presets" id="rest-presets">
+    <button data-sec="30">30с</button>
+    <button data-sec="60">60с</button>
+    <button data-sec="90">90с</button>
+    <button data-sec="120">120с</button>
+    <button data-sec="180">180с</button>
+  </div>
+  <div class="rest-custom">
+    <input type="number" id="rest-custom-input" min="1" placeholder="Своё время (сек)" inputmode="numeric">
+    <button class="btn-secondary" id="rest-custom-start" style="margin:0;min-height:44px;">Старт</button>
+  </div>
+  <div class="rest-controls">
+    <button class="btn-secondary" id="btn-rest-pause" style="margin:0;">Пауза</button>
+    <button class="btn-primary" id="btn-rest-skip" style="margin:0;">Пропустить</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА ПОДТВЕРЖДЕНИЯ -->
+<div class="modal" id="confirm-modal" hidden>
+  <div class="modal-content">
+    <div class="modal-title" id="confirm-title">Подтвердите</div>
+    <div class="modal-text" id="confirm-text"></div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" id="confirm-cancel">Отмена</button>
+      <button class="btn-modal-ok" id="confirm-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   BC SPORT — database layer (IndexedDB)
+   ================================================================ */
+const DB_NAME = 'bcsport_db';
+const DB_VERSION = 1;
+
+const DEFAULT_LIBRARY = [
+  ['Жим лёжа', 'chest', 'weighted'], ['Жим гантелей лёжа', 'chest', 'weighted'],
+  ['Отжимания', 'chest', 'bodyweight'], ['Разводка гантелей', 'chest', 'weighted'],
+  ['Становая тяга', 'back', 'weighted'], ['Тяга штанги в наклоне', 'back', 'weighted'],
+  ['Подтягивания', 'back', 'bodyweight'], ['Тяга верхнего блока', 'back', 'weighted'],
+  ['Жим штанги над головой', 'shoulders', 'weighted'], ['Махи гантелями', 'shoulders', 'weighted'],
+  ['Подъём штанги на бицепс', 'biceps', 'weighted'], ['Подъём гантелей на бицепс', 'biceps', 'weighted'],
+  ['Французский жим', 'triceps', 'weighted'], ['Разгибание на блоке', 'triceps', 'weighted'],
+  ['Брусья', 'triceps', 'bodyweight'], ['Приседания со штангой', 'legs', 'weighted'],
+  ['Жим ногами', 'legs', 'weighted'], ['Выпады', 'legs', 'weighted'],
+  ['Румынская тяга', 'legs', 'weighted'], ['Скручивания', 'abs', 'bodyweight'],
+  ['Планка', 'abs', 'timed'], ['Подъём ног', 'abs', 'bodyweight'],
+  ['Бег', 'cardio', 'cardio'], ['Велотренажёр', 'cardio', 'cardio']
+];
+
+class BCDatabase {
+  constructor() { this.db = null; }
+  open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        ['library', 'workouts', 'active', 'settings'].forEach(name => {
+          if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
+        });
+      };
+      req.onsuccess = () => { this.db = req.result; resolve(); };
+      req.onerror = () => reject(req.error);
+      req.onblocked = () => reject(new Error('DB blocked'));
+    });
+  }
+  _tx(store, mode = 'readonly') { return this.db.transaction(store, mode).objectStore(store); }
+  _req(store, mode, fn) {
+    return new Promise((resolve, reject) => {
+      const req = fn(this._tx(store, mode));
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  _put(store, obj) { return this._req(store, 'readwrite', s => s.put(obj)); }
+  _get(store, key) { return this._req(store, 'readonly', s => s.get(key)); }
+  _all(store) { return this._req(store, 'readonly', s => s.getAll()).then(r => r || []); }
+  _del(store, key) { return this._req(store, 'readwrite', s => s.delete(key)); }
+  _clear(store) { return this._req(store, 'readwrite', s => s.clear()); }
+  getLibrary() { return this._all('library'); }
+  getExercise(id) { return this._get('library', id); }
+  saveExercise(ex) { return this._put('library', ex); }
+  deleteExercise(id) { return this._del('library', id); }
+  getWorkouts() { return this._all('workouts'); }
+  getWorkout(id) { return this._get('workouts', id); }
+  saveWorkout(w) { return this._put('workouts', w); }
+  deleteWorkout(id) { return this._del('workouts', id); }
+  async getActive() { const rec = await this._get('active', 'current'); return rec ? rec.data : null; }
+  async saveActive(w) {
+    if (w) return this._put('active', { id: 'current', data: w });
+    return this._del('active', 'current');
+  }
+  async getSettings() {
+    const rec = await this._get('settings', 'app');
+    return rec ? rec.data : { restDefault: 90, userName: '', userAge: null };
+  }
+  saveSettings(s) { return this._put('settings', { id: 'app', data: s }); }
+  async clearAll() {
+    await Promise.all([
+      this._clear('library'), this._clear('workouts'),
+      this._clear('active'), this._clear('settings')
+    ]);
+  }
+  async seedLibraryIfEmpty() {
+    const lib = await this.getLibrary();
+    if (lib.length > 0) return;
+    const now = Date.now();
+    for (const [name, category, type] of DEFAULT_LIBRARY) {
+      await this.saveExercise({
+        id: 'ex_' + Math.random().toString(36).slice(2, 10) + now.toString(36),
+        name, category, type, photo: null, notes: '',
+        favorite: false, createdAt: now
+      });
+    }
+  }
+}
+window.BCDB = new BCDatabase();
+
+/* ================================================================
+   BC SPORT — app logic
+   ================================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const vibrate = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const pad2 = n => String(n).padStart(2, '0');
+
+function fmtTime(ms) {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  return `${pad2(Math.floor(t/3600))}:${pad2(Math.floor((t%3600)/60))}:${pad2(t%60)}`;
+}
+function fmtClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  return `${pad2(Math.floor(s/60))}:${pad2(s%60)}`;
+}
+function fmtDur(ms) {
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return '< 1 мин';
+  if (m < 60) return `${m} мин`;
+  const h = Math.floor(m/60), r = m%60;
+  return r ? `${h} ч ${r} мин` : `${h} ч`;
+}
+function fmtVol(kg) {
+  if (kg >= 10000) return `${Math.round(kg/1000)} т`;
+  if (kg >= 1000) return `${(kg/1000).toFixed(1)} т`;
+  return `${Math.round(kg)} кг`;
+}
+function fmtW(w) {
+  const n = parseFloat(w);
+  if (!n || isNaN(n)) return '0';
+  return n % 1 === 0 ? String(n) : n.toFixed(1);
+}
+function fmtDate(ts) {
+  const d = new Date(ts), now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const that = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((t0 - that) / 86400000);
+  const time = d.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+  if (diff === 0) return `Сегодня, ${time}`;
+  if (diff === 1) return `Вчера, ${time}`;
+  return d.toLocaleDateString('ru', { day: 'numeric', month: 'long' });
+}
+function fmtDateFull(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('ru', { day: 'numeric', month: 'long', year: 'numeric' }) +
+    ', ' + d.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+}
+
+const CATS = { chest:'Грудь', back:'Спина', shoulders:'Плечи', biceps:'Бицепс', triceps:'Трицепс', legs:'Ноги', abs:'Пресс', cardio:'Кардио', other:'Другое' };
+const TYPE_LABEL = { weighted:'С отягощением', bodyweight:'Собственный вес', cardio:'Кардио', timed:'На время' };
+const ICON = {
+  back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>`,
+  up: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>`,
+  down: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+  star: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7 7 .5-5.5 4.5 2 7L12 17l-6.5 4 2-7L2 9.5l7-.5z"/></svg>`,
+  starOut: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l3 7 7 .5-5.5 4.5 2 7L12 17l-6.5 4 2-7L2 9.5l7-.5z"/></svg>`,
+  timer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>`
+};
+
+const state = {
+  tab: 'home', active: null, workouts: [], library: [],
+  settings: { restDefault: 90, userName: '', userAge: null },
+  statsPeriod: 'month', statsExercise: null,
+  pickerMode: 'pick', pickerCategory: 'all',
+  editId: null, editPhoto: null, editOrigin: null,
+  configEx: null, currentDetailId: null,
+  workoutTimerInt: null, rest: null,
+  charts: { volume: null, exercise: null },
+  saveTimer: null, pickerSnapshot: null
+};
+
+function getElapsed(w) {
+  if (!w) return 0;
+  const base = w.paused ? (w.pausedAt || Date.now()) : Date.now();
+  return Math.max(0, base - w.startTime - (w.totalPausedMs || 0));
+}
+function setVolume(ex, s) {
+  if (!s.done) return 0;
+  if (ex.type === 'weighted') return (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0);
+  return 0;
+}
+function workoutVolume(w) {
+  return (w.exercises || []).reduce((sum, ex) => sum + (ex.sets || []).reduce((s2, s) => s2 + setVolume(ex, s), 0), 0);
+}
+function countDoneSets(w) {
+  return (w.exercises || []).reduce((sum, ex) => sum + (ex.sets || []).filter(s => s.done).length, 0);
+}
+function countTotalSets(w) {
+  return (w.exercises || []).reduce((sum, ex) => sum + (ex.sets || []).length, 0);
+}
+function getPR(exName) {
+  let best = null;
+  for (const w of state.workouts) {
+    for (const ex of w.exercises || []) {
+      if (ex.name !== exName) continue;
+      for (const s of ex.sets || []) {
+        if (!s.done) continue;
+        const weight = parseFloat(s.weight) || 0;
+        const reps = parseInt(s.reps) || 0;
+        if (weight <= 0 || reps <= 0) continue;
+        if (!best || weight > best.weight || (weight === best.weight && reps > best.reps)) best = { weight, reps };
+      }
+    }
+  }
+  return best;
+}
+function getLastUsed(exName) {
+  const sorted = [...state.workouts].sort((a, b) => b.startTime - a.startTime);
+  for (const w of sorted) {
+    for (const ex of w.exercises || []) {
+      if (ex.name !== exName) continue;
+      const done = (ex.sets || []).filter(s => s.done);
+      if (done.length === 0) continue;
+      const maxWeight = Math.max(...done.map(s => parseFloat(s.weight) || 0));
+      const avgReps = Math.round(done.reduce((sum, s) => sum + (parseInt(s.reps) || 0), 0) / done.length);
+      return { weight: maxWeight, reps: avgReps, sets: done.length };
+    }
+  }
+  return null;
+}
+
+function toast(msg, dur = 2200) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), dur);
+}
+function confirmBox({ title, text, okText = 'OK', cancelText = 'Отмена', danger = false }) {
+  return new Promise(resolve => {
+    const modal = $('#confirm-modal');
+    $('#confirm-title').textContent = title;
+    $('#confirm-text').textContent = text;
+    const okBtn = $('#confirm-ok'); const cancelBtn = $('#confirm-cancel');
+    okBtn.textContent = okText; cancelBtn.textContent = cancelText;
+    okBtn.classList.toggle('danger', danger);
+    const close = (val) => { modal.hidden = true; okBtn.onclick = cancelBtn.onclick = null; resolve(val); };
+    okBtn.onclick = () => close(true);
+    cancelBtn.onclick = () => close(false);
+    modal.hidden = false;
+  });
+}
+function saveActiveNow() {
+  clearTimeout(state.saveTimer);
+  state.saveTimer = null;
+  if (state.active) BCDB.saveActive(state.active).catch(e => console.error(e));
+}
+function saveActiveDebounced() {
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(saveActiveNow, 400);
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === `screen-${tab}`));
+  $$('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  window.scrollTo({ top: 0 });
+  vibrate(8);
+  if (tab === 'home') renderHome();
+  if (tab === 'history') renderHistory();
+  if (tab === 'stats') renderStats();
+  if (tab === 'profile') renderProfile();
+}
+
+function renderHome() {
+  const now = new Date();
+  $('#home-date').textContent = now.toLocaleDateString('ru', { weekday: 'long', day: 'numeric', month: 'long' });
+  
+  // Персонализированное приветствие
+  const h = now.getHours();
+  const greetBase = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  const nameStr = state.settings.userName ? `, ${state.settings.userName}` : '';
+  $('#home-greeting').textContent = `${greetBase}${nameStr}`;
+
+  const weekAgo = Date.now() - 7 * 86400000;
+  const weekWorkouts = state.workouts.filter(w => w.startTime >= weekAgo);
+  const weekVol = weekWorkouts.reduce((s, w) => s + workoutVolume(w), 0);
+  const weekTime = weekWorkouts.reduce((s, w) => s + (w.duration || 0), 0);
+  const lastW = state.workouts.length > 0 ? state.workouts[state.workouts.length - 1] : null;
+  const target = 4;
+  const pct = Math.min(100, Math.round(weekWorkouts.length / target * 100));
+
+  let html = '';
+  if (state.active) {
+    html += `
+      <div class="active-banner" id="active-banner">
+        <div class="active-banner-icon">${ICON.timer}</div>
+        <div class="active-banner-info">
+          <div class="active-banner-label">Тренировка идёт</div>
+          <div class="active-banner-title">${esc(state.active.name)}</div>
+          <div class="active-banner-time">${state.active.exercises.length} упр. · <span id="home-active-time">${fmtTime(getElapsed(state.active))}</span></div>
+        </div>
+      </div>`;
+  } else {
+    html += `<div class="hero-start"><div class="hero-start-label">Готовы начать?</div><button class="btn-primary" id="btn-start-workout">Начать тренировку</button></div>`;
+  }
+
+  html += `
+    <div class="stats-mini">
+      <div class="stat-mini"><div class="stat-mini-label">Тренировок</div><div class="stat-mini-value">${weekWorkouts.length}</div><div class="stat-mini-sub">за неделю</div></div>
+      <div class="stat-mini"><div class="stat-mini-label">Время</div><div class="stat-mini-value">${weekTime ? fmtDur(weekTime) : '0'}</div><div class="stat-mini-sub">за неделю</div></div>
+      <div class="stat-mini stat-mini-wide"><div class="stat-mini-label">Общий объём</div><div class="stat-mini-value">${fmtVol(weekVol)}</div><div class="stat-mini-sub">за неделю</div></div>
+    </div>`;
+
+  if (lastW) {
+    html += `<div class="card workout-mini" data-open-detail="${lastW.id}">
+      <div class="card-hd">Последняя тренировка</div>
+      <div class="workout-mini-title">${esc(lastW.name)}</div>
+      <div class="workout-mini-date">${fmtDate(lastW.startTime)}</div>
+      <div class="workout-mini-meta"><span>${lastW.exercises.length} упр.</span><span>${countDoneSets(lastW)} подх.</span><span>${fmtVol(workoutVolume(lastW))}</span></div>
+    </div>`;
+  } else {
+    html += `<div class="card"><div class="card-hd">Последняя тренировка</div><div class="empty" style="padding:20px 0;"><div class="empty-text">Пока нет тренировок</div></div></div>`;
+  }
+
+  html += `<div class="card"><div class="card-hd">Прогресс недели</div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-label">${weekWorkouts.length} из ${target} тренировок</div>
+  </div><div style="height:20px"></div>`;
+
+  $('#home-content').innerHTML = html;
+  const startBtn = $('#btn-start-workout');
+  if (startBtn) startBtn.onclick = startWorkout;
+  const banner = $('#active-banner');
+  if (banner) banner.onclick = openActive;
+  const lastCard = $('[data-open-detail]');
+  if (lastCard) lastCard.onclick = () => openDetail(lastCard.dataset.openDetail);
+}
+
+async function startWorkout() {
+  if (state.active) { openActive(); return; }
+  const now = Date.now();
+  const d = new Date(now);
+  state.active = {
+    id: uid(), name: `Тренировка ${d.getDate()}.${pad2(d.getMonth()+1)}`,
+    startTime: now, paused: false, pausedAt: null, totalPausedMs: 0, exercises: []
+  };
+  await BCDB.saveActive(state.active);
+  vibrate(25);
+  openActive();
+}
+function openActive() {
+  if (!state.active) return;
+  $('#overlay-active').hidden = false;
+  $('#active-name').value = state.active.name;
+  renderActive();
+  updatePauseBtn();
+  startWorkoutTimer();
+}
+function closeActive() {
+  $('#overlay-active').hidden = true;
+  stopWorkoutTimer();
+  renderHome();
+}
+function startWorkoutTimer() {
+  stopWorkoutTimer();
+  state.workoutTimerInt = setInterval(updateWorkoutTimer, 500);
+  updateWorkoutTimer();
+}
+function stopWorkoutTimer() {
+  if (state.workoutTimerInt) clearInterval(state.workoutTimerInt);
+  state.workoutTimerInt = null;
+}
+function updateWorkoutTimer() {
+  if (!state.active) return;
+  const t = fmtTime(getElapsed(state.active));
+  const el = $('#active-timer'); if (el) el.textContent = t;
+  const h = $('#home-active-time'); if (h) h.textContent = t;
+}
+function updatePauseBtn() {
+  const btn = $('#btn-pause'); if (!btn || !state.active) return;
+  if (state.active.paused) { btn.textContent = 'Продолжить'; btn.classList.add('paused'); }
+  else { btn.textContent = 'Пауза'; btn.classList.remove('paused'); }
+}
+function togglePause() {
+  if (!state.active) return;
+  const w = state.active;
+  if (w.paused) {
+    w.totalPausedMs = (w.totalPausedMs || 0) + (Date.now() - (w.pausedAt || Date.now()));
+    w.paused = false; w.pausedAt = null;
+  } else { w.paused = true; w.pausedAt = Date.now(); }
+  saveActiveNow(); updatePauseBtn(); updateWorkoutTimer(); vibrate(10);
+}
+
+function renderActive() {
+  if (!state.active) return;
+  const w = state.active;
+  const body = $('#active-body');
+  if (w.exercises.length === 0) {
+    body.innerHTML = `<div class="empty"><div class="empty-icon">${ICON.plus}</div><div class="empty-title">Пусто</div><div class="empty-text">Добавьте первое упражнение, чтобы начать</div></div>`;
+    return;
+  }
+  body.innerHTML = w.exercises.map((ex, i) => renderExerciseCard(ex, i)).join('');
+}
+function renderExerciseCard(ex, idx) {
+  const total = state.active.exercises.length;
+  const pr = getPR(ex.name);
+  const typeLabel = TYPE_LABEL[ex.type] || '';
+  let headCols, headLabels;
+  if (ex.type === 'bodyweight') { headCols = '24px 1fr 42px'; headLabels = ['№', 'Повторы', '']; }
+  else if (ex.type === 'timed') { headCols = '24px 1fr 42px'; headLabels = ['№', 'Время, с', '']; }
+  else if (ex.type === 'cardio') { headCols = '24px 1fr 1fr 42px'; headLabels = ['№', 'Дист., км', 'Время, мин', '']; }
+  else { headCols = '24px 1fr 1fr 42px'; headLabels = ['№', 'Вес, кг', 'Повторы', '']; }
+
+  return `
+    <div class="ex-card ${ex.completed ? 'completed' : ''}" data-ex="${ex.id}">
+      <div class="ex-card-hd">
+        <div class="ex-thumb">${ex.photo ? `<img src="${ex.photo}" alt="">` : `<div class="ex-thumb-ph">${esc(ex.name.charAt(0))}</div>`}</div>
+        <div class="ex-info">
+          <input class="ex-name-input" type="text" value="${esc(ex.name)}" data-ex="${ex.id}" data-field="name" maxlength="60">
+          <div class="ex-badge">${typeLabel}${ex.completed ? ' · Выполнено' : ''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+          ${idx > 0 ? `<button class="ex-action" data-move="up" data-ex="${ex.id}">${ICON.up}</button>` : ''}
+          ${idx < total - 1 ? `<button class="ex-action" data-move="down" data-ex="${ex.id}">${ICON.down}</button>` : ''}
+        </div>
+        <button class="ex-action" data-delete-ex="${ex.id}">${ICON.trash}</button>
+      </div>
+      ${pr ? `<div style="font-size:11px;color:var(--accent-2);margin-bottom:6px;">Личный рекорд: ${fmtW(pr.weight)} кг × ${pr.reps}</div>` : ''}
+      <div class="set-head" style="grid-template-columns:${headCols}">${headLabels.map(l => `<span>${l}</span>`).join('')}</div>
+      <div class="set-rows">${ex.sets.map((s, si) => renderSetRow(ex, s, si, headCols)).join('')}</div>
+      <div class="set-actions">
+        <button class="btn-set-add" data-add-set="${ex.id}">+ Подход</button>
+        ${ex.sets.length > 0 ? `<button class="btn-set-copy" data-copy-set="${ex.id}">Копировать</button>` : ''}
+      </div>
+      <button class="btn-complete-ex" data-complete-ex="${ex.id}" style="${ex.completed ? 'background:rgba(138,82,201,0.18);color:var(--accent-2);border-color:var(--border-strong);' : ''}">
+        ${ICON.check} ${ex.completed ? 'Выполнено' : 'Упражнение выполнено'}
+      </button>
+    </div>`;
+}
+function renderSetRow(ex, s, idx, headCols) {
+  const isBW = ex.type === 'bodyweight';
+  const isTimed = ex.type === 'timed';
+  const isCardio = ex.type === 'cardio';
+  const weightInput = !isBW && !isTimed
+    ? `<input class="set-input" type="number" inputmode="decimal" step="0.5" min="0" placeholder="${isCardio ? 'км' : 'кг'}" data-ex="${ex.id}" data-set="${s.id}" data-field="weight" value="${esc(s.weight)}">`
+    : isTimed
+    ? `<input class="set-input" type="number" inputmode="numeric" step="1" min="0" placeholder="сек" data-ex="${ex.id}" data-set="${s.id}" data-field="weight" value="${esc(s.weight)}">`
+    : '';
+  const repsInput = !isTimed
+    ? `<input class="set-input" type="number" inputmode="numeric" step="1" min="0" placeholder="${isCardio ? 'мин' : 'повт'}" data-ex="${ex.id}" data-set="${s.id}" data-field="reps" value="${esc(s.reps)}">`
+    : '';
+  return `
+    <div class="set-row ${s.done ? 'done' : ''}" style="grid-template-columns:${headCols}">
+      <div class="set-num">${idx + 1}</div>
+      ${weightInput}
+      ${repsInput}
+      <button class="set-check ${s.done ? 'done' : ''}" data-toggle-set="${s.id}" data-ex="${ex.id}">${ICON.check}</button>
+    </div>`;
+}
+function addSetToExercise(exId) {
+  const ex = state.active.exercises.find(e => e.id === exId); if (!ex) return;
+  const last = ex.sets[ex.sets.length - 1];
+  ex.sets.push({ id: uid(), weight: last ? last.weight : '', reps: last ? last.reps : '', done: false });
+  saveActiveNow(); renderActive(); vibrate(8);
+}
+function copyLastSet(exId) {
+  const ex = state.active.exercises.find(e => e.id === exId); if (!ex || ex.sets.length === 0) return;
+  const last = ex.sets[ex.sets.length - 1];
+  ex.sets.push({ id: uid(), weight: last.weight, reps: last.reps, done: false });
+  saveActiveNow(); renderActive(); toast('Подход скопирован');
+}
+async function deleteSet(setId, exId) {
+  const ex = state.active.exercises.find(e => e.id === exId); if (!ex) return;
+  if (ex.sets.length === 1) {
+    const ok = await confirmBox({ title: 'Удалить единственный подход?', text: 'Упражнение останется без подходов.', okText: 'Удалить', danger: true });
+    if (!ok) return;
+  }
+  ex.sets = ex.sets.filter(s => s.id !== setId);
+  saveActiveNow(); renderActive(); vibrate(10);
+}
+function toggleSet(setId, exId) {
+  const ex = state.active.exercises.find(e => e.id === exId); if (!ex) return;
+  const s = ex.sets.find(x => x.id === setId); if (!s) return;
+  if (!s.done) {
+    const w = parseFloat(s.weight) || 0; const r = parseInt(s.reps) || 0;
+    if (ex.type === 'weighted' && (w <= 0 || r <= 0)) { toast('Введите вес и повторы'); return; }
+    if (ex.type === 'bodyweight' && r <= 0) { toast('Введите повторы'); return; }
+    if (ex.type === 'timed' && w <= 0) { toast('Введите время'); return; }
+    if (ex.type === 'cardio' && (w <= 0 || r <= 0)) { toast('Введите дистанцию и время'); return; }
+  }
+  s.done = !s.done;
+  if (!s.done) ex.completed = false;
+  saveActiveNow(); vibrate(20);
+  const row = Array.from(document.querySelectorAll('.set-row')).find(r => r.querySelector(`[data-set="${setId}"]`));
+  if (row) {
+    row.classList.toggle('done', s.done);
+    const btn = row.querySelector('.set-check');
+    if (btn) btn.classList.toggle('done', s.done);
+  }
+  if (s.done) startRest(state.settings.restDefault);
+}
+async function deleteExercise(exId) {
+  const ok = await confirmBox({ title: 'Удалить упражнение?', text: 'Все подходы этого упражнения будут удалены.', okText: 'Удалить', danger: true });
+  if (!ok) return;
+  state.active.exercises = state.active.exercises.filter(e => e.id !== exId);
+  saveActiveNow(); renderActive(); vibrate(15);
+}
+function moveExercise(exId, dir) {
+  const arr = state.active.exercises;
+  const i = arr.findIndex(e => e.id === exId); if (i === -1) return;
+  const j = dir === 'up' ? i - 1 : i + 1;
+  if (j < 0 || j >= arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  saveActiveNow(); renderActive();
+}
+async function completeExercise(exId) {
+  const ex = state.active.exercises.find(e => e.id === exId); if (!ex) return;
+  if (ex.completed) { ex.completed = false; saveActiveNow(); renderActive(); return; }
+  const allDone = ex.sets.length > 0 && ex.sets.every(s => s.done);
+  if (!allDone) {
+    const notDone = ex.sets.filter(s => !s.done).length;
+    const ok = await confirmBox({ title: 'Не все подходы выполнены', text: `Осталось ${notDone} незакрытых. Отметить упражнение как выполненное?`, okText: 'Отметить' });
+    if (!ok) return;
+  }
+  ex.completed = true; saveActiveNow(); renderActive();
+  vibrate([20, 40, 20]); toast('Упражнение выполнено');
+}
+
+function startRest(sec) {
+  stopRest(true);
+  state.rest = { total: sec, remaining: sec, paused: false, ended: false, lastTick: Date.now(), interval: null };
+  $('#rest-panel').hidden = false;
+  $('#rest-time').textContent = fmtClock(sec);
+  $('#rest-state').textContent = 'Отдых...';
+  $('#rest-ring').className = 'rest-timer-ring running';
+  $('#btn-rest-pause').textContent = 'Пауза';
+  state.rest.interval = setInterval(tickRest, 250);
+}
+function tickRest() {
+  const r = state.rest;
+  if (!r || r.paused || r.ended) { if (r) r.lastTick = Date.now(); return; }
+  const now = Date.now();
+  const delta = (now - r.lastTick) / 1000;
+  r.lastTick = now;
+  r.remaining -= delta;
+  if (r.remaining <= 0) {
+    r.remaining = 0; r.ended = true;
+    clearInterval(r.interval); r.interval = null;
+    $('#rest-time').textContent = '00:00';
+    $('#rest-state').textContent = 'Отдых завершён';
+    $('#rest-ring').className = 'rest-timer-ring done';
+    vibrate([100, 50, 100, 50, 100]);
+    setTimeout(() => { if (state.rest && state.rest.ended) stopRest(); }, 1500);
+    return;
+  }
+  $('#rest-time').textContent = fmtClock(r.remaining);
+}
+function toggleRestPause() {
+  if (!state.rest || state.rest.ended) return;
+  state.rest.paused = !state.rest.paused;
+  state.rest.lastTick = Date.now();
+  $('#btn-rest-pause').textContent = state.rest.paused ? 'Продолжить' : 'Пауза';
+  $('#rest-state').textContent = state.rest.paused ? 'Пауза' : 'Отдых...';
+  $('#rest-ring').className = 'rest-timer-ring ' + (state.rest.paused ? '' : 'running');
+}
+function stopRest(silent = false) {
+  if (state.rest && state.rest.interval) clearInterval(state.rest.interval);
+  state.rest = null;
+  if (!silent) $('#rest-panel').hidden = true;
+}
+
+function openPicker(mode = 'pick') {
+  state.pickerMode = mode;
+  state.pickerCategory = 'all';
+  $('#picker-title').textContent = mode === 'pick' ? 'Упражнения' : 'Библиотека';
+  $('#picker-search').value = '';
+  $('#overlay-picker').hidden = false;
+  renderPickerCategories(); renderPickerList();
+}
+function renderPickerCategories() {
+  const cats = [['all','Все'], ['fav','★'], ...Object.entries(CATS)];
+  $('#picker-categories').innerHTML = cats.map(([key, label]) =>
+    `<button class="chip ${state.pickerCategory === key ? 'active' : ''}" data-cat="${key}">${label}</button>`
+  ).join('');
+}
+function renderPickerList() {
+  const q = ($('#picker-search').value || '').toLowerCase().trim();
+  const cat = state.pickerCategory;
+  let items = state.library.filter(ex => {
+    if (cat === 'fav' && !ex.favorite) return false;
+    if (cat !== 'all' && cat !== 'fav' && ex.category !== cat) return false;
+    if (q && !ex.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  items.sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || a.name.localeCompare(b.name));
+  if (items.length === 0) {
+    $('#picker-list').innerHTML = `<div class="empty"><div class="empty-icon">${ICON.plus}</div><div class="empty-title">Пусто</div><div class="empty-text">Нажмите + вверху, чтобы создать упражнение</div></div>`;
+    return;
+  }
+  $('#picker-list').innerHTML = items.map(ex => `
+    <div class="list-item" data-pick="${ex.id}">
+      <div class="list-thumb">${ex.photo ? `<img src="${ex.photo}" alt="">` : `<div class="list-thumb-ph">${esc(ex.name.charAt(0))}</div>`}</div>
+      <div class="list-info">
+        <div class="list-name">${esc(ex.name)}</div>
+        <div class="list-sub">${CATS[ex.category] || 'Другое'} · ${TYPE_LABEL[ex.type] || ''}</div>
+      </div>
+      ${state.pickerMode === 'manage'
+        ? `<button class="list-fav ${ex.favorite ? 'active' : ''}" data-fav="${ex.id}">${ex.favorite ? ICON.star : ICON.starOut}</button>`
+        : ex.favorite ? `<div class="list-fav active">${ICON.star}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function openEditor(exId = null, origin = 'picker') {
+  state.editId = exId; state.editOrigin = origin; state.editPhoto = null;
+  $('#photo-preview').innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;opacity:.5;"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    <span>Добавить фото</span>`;
+  $('#photo-remove').hidden = true;
+
+  if (exId) {
+    const ex = state.library.find(e => e.id === exId); if (!ex) return;
+    $('#editor-title').textContent = 'Редактировать';
+    $('#editor-name').value = ex.name;
+    $('#editor-cat').value = ex.category;
+    $('#editor-type').value = ex.type;
+    $('#editor-notes').value = ex.notes || '';
+    state.editPhoto = ex.photo || null;
+    if (ex.photo) showPhoto(ex.photo);
+    $('#btn-delete-ex').hidden = false;
+  } else {
+    $('#editor-title').textContent = 'Новое упражнение';
+    $('#editor-name').value = ''; $('#editor-cat').value = 'chest';
+    $('#editor-type').value = 'weighted'; $('#editor-notes').value = '';
+    $('#btn-delete-ex').hidden = true;
+  }
+  if (origin === 'picker') {
+    state.pickerSnapshot = { search: $('#picker-search').value, category: state.pickerCategory };
+    $('#overlay-picker').hidden = true;
+  }
+  $('#overlay-editor').hidden = false;
+}
+function showPhoto(dataUrl) {
+  $('#photo-preview').innerHTML = `<img src="${dataUrl}" alt="">`;
+  $('#photo-remove').hidden = false;
+}
+async function handlePhotoFile(file) {
+  if (!file) return;
+  try {
+    const dataUrl = await compressImage(file, 800, 0.78);
+    state.editPhoto = dataUrl; showPhoto(dataUrl);
+  } catch (e) { console.error(e); toast('Не удалось загрузить фото'); }
+}
+function compressImage(file, maxDim = 800, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxDim) { height = Math.round(height * maxDim / width); width = maxDim; }
+        else if (height > maxDim) { width = Math.round(width * maxDim / height); height = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('image load failed'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+async function saveEditor() {
+  const name = $('#editor-name').value.trim();
+  if (!name) { toast('Введите название'); return; }
+  const ex = state.editId ? state.library.find(e => e.id === state.editId) : null;
+  const data = {
+    id: ex ? ex.id : uid(), name,
+    category: $('#editor-cat').value, type: $('#editor-type').value,
+    notes: $('#editor-notes').value.trim(), photo: state.editPhoto,
+    favorite: ex ? ex.favorite : false,
+    createdAt: ex ? ex.createdAt : Date.now()
+  };
+  await BCDB.saveExercise(data);
+  await reloadLibrary();
+  $('#overlay-editor').hidden = true;
+  toast('Сохранено'); vibrate(15);
+  if (state.editOrigin === 'picker') {
+    $('#overlay-picker').hidden = false;
+    if (state.pickerSnapshot) {
+      $('#picker-search').value = state.pickerSnapshot.search;
+      state.pickerCategory = state.pickerSnapshot.category;
+      state.pickerSnapshot = null;
+    }
+    renderPickerCategories(); renderPickerList();
+  } else { renderProfile(); }
+}
+async function deleteEditorExercise() {
+  if (!state.editId) return;
+  const ok = await confirmBox({ title: 'Удалить упражнение?', text: 'Оно исчезнет из библиотеки. История тренировок сохранится.', okText: 'Удалить', danger: true });
+  if (!ok) return;
+  await BCDB.deleteExercise(state.editId);
+  await reloadLibrary();
+  $('#overlay-editor').hidden = true;
+  if (state.editOrigin === 'picker') { $('#overlay-picker').hidden = false; renderPickerList(); }
+  else { renderProfile(); }
+  toast('Удалено');
+}
+async function toggleFav(exId) {
+  const ex = state.library.find(e => e.id === exId); if (!ex) return;
+  ex.favorite = !ex.favorite;
+  await BCDB.saveExercise(ex);
+  await reloadLibrary();
+  renderPickerList(); vibrate(10);
+}
+
+function openConfig(libEx) {
+  state.configEx = libEx;
+  const type = libEx.type;
+  const last = getLastUsed(libEx.name);
+  let fieldsHtml = '';
+
+  if (type === 'weighted') {
+    const w = last ? last.weight : 60;
+    const r = last ? last.reps : 10;
+    fieldsHtml = `<div class="config-fields">
+      <div class="config-field"><label>Подходов</label><input type="number" inputmode="numeric" id="cfg-sets" value="3" min="1" max="20"></div>
+      <div class="config-field"><label>Вес, кг</label><input type="number" inputmode="decimal" step="0.5" id="cfg-weight" value="${w}" min="0"></div>
+      <div class="config-field full"><label>Повторов</label><input type="number" inputmode="numeric" id="cfg-reps" value="${r}" min="1"></div>
+    </div>`;
+  } else if (type === 'bodyweight') {
+    const r = last ? last.reps : 10;
+    fieldsHtml = `<div class="config-fields">
+      <div class="config-field"><label>Подходов</label><input type="number" inputmode="numeric" id="cfg-sets" value="3" min="1" max="20"></div>
+      <div class="config-field"><label>Повторов</label><input type="number" inputmode="numeric" id="cfg-reps" value="${r}" min="1"></div>
+    </div>`;
+  } else if (type === 'cardio') {
+    fieldsHtml = `<div class="config-fields">
+      <div class="config-field"><label>Дистанция, км</label><input type="number" inputmode="decimal" step="0.1" id="cfg-dist" value="5" min="0"></div>
+      <div class="config-field"><label>Время, мин</label><input type="number" inputmode="numeric" id="cfg-time" value="30" min="1"></div>
+    </div>`;
+  } else if (type === 'timed') {
+    fieldsHtml = `<div class="config-fields">
+      <div class="config-field"><label>Подходов</label><input type="number" inputmode="numeric" id="cfg-sets" value="3" min="1" max="20"></div>
+      <div class="config-field"><label>Время, сек</label><input type="number" inputmode="numeric" id="cfg-time" value="60" min="1"></div>
+    </div>`;
+  }
+
+  $('#config-body').innerHTML = `
+    <div class="config-ex-hd">
+      <div class="ex-thumb">${libEx.photo ? `<img src="${libEx.photo}" alt="">` : `<div class="ex-thumb-ph">${esc(libEx.name.charAt(0))}</div>`}</div>
+      <div class="config-ex-hd-info">
+        <div class="config-ex-hd-title">${esc(libEx.name)}</div>
+        <div class="config-ex-hd-cat">${CATS[libEx.category] || ''} · ${TYPE_LABEL[type]}</div>
+      </div>
+    </div>${fieldsHtml}`;
+
+  state.pickerSnapshot = { search: $('#picker-search').value, category: state.pickerCategory };
+  $('#overlay-picker').hidden = true;
+  $('#overlay-config').hidden = false;
+}
+function closeConfig() {
+  $('#overlay-config').hidden = true;
+  state.configEx = null;
+  if (state.pickerSnapshot) {
+    $('#overlay-picker').hidden = false;
+    $('#picker-search').value = state.pickerSnapshot.search;
+    state.pickerCategory = state.pickerSnapshot.category;
+    state.pickerSnapshot = null;
+    renderPickerCategories(); renderPickerList();
+  }
+}
+function confirmConfig() {
+  const libEx = state.configEx;
+  if (!libEx || !state.active) return;
+  const type = libEx.type;
+  let sets = [];
+  if (type === 'weighted') {
+    const n = Math.max(1, parseInt($('#cfg-sets').value) || 3);
+    const w = parseFloat($('#cfg-weight').value) || 0;
+    const r = parseInt($('#cfg-reps').value) || 0;
+    sets = Array.from({ length: n }, () => ({ id: uid(), weight: w || '', reps: r || '', done: false }));
+  } else if (type === 'bodyweight') {
+    const n = Math.max(1, parseInt($('#cfg-sets').value) || 3);
+    const r = parseInt($('#cfg-reps').value) || 0;
+    sets = Array.from({ length: n }, () => ({ id: uid(), weight: '', reps: r || '', done: false }));
+  } else if (type === 'cardio') {
+    const d = parseFloat($('#cfg-dist').value) || 0;
+    const t = parseInt($('#cfg-time').value) || 0;
+    sets = [{ id: uid(), weight: d || '', reps: t || '', done: false }];
+  } else if (type === 'timed') {
+    const n = Math.max(1, parseInt($('#cfg-sets').value) || 3);
+    const t = parseInt($('#cfg-time').value) || 0;
+    sets = Array.from({ length: n }, () => ({ id: uid(), weight: t || '', reps: '', done: false }));
+  }
+  state.active.exercises.push({
+    id: uid(), libraryId: libEx.id, name: libEx.name,
+    category: libEx.category, type: libEx.type, photo: libEx.photo,
+    sets, completed: false
+  });
+  saveActiveNow();
+  $('#overlay-config').hidden = true;
+  state.configEx = null; state.pickerSnapshot = null;
+  renderActive(); toast('Упражнение добавлено'); vibrate(15);
+}
+
+async function finishWorkout() {
+  if (!state.active) return;
+  const doneSets = countDoneSets(state.active);
+  if (doneSets === 0) {
+    const ok = await confirmBox({ title: 'Нет выполненных подходов', text: 'Ни один подход не отмечен. Удалить тренировку?', okText: 'Удалить', danger: true });
+    if (!ok) return;
+    await BCDB.saveActive(null);
+    state.active = null;
+    stopWorkoutTimer(); stopRest(true);
+    $('#overlay-active').hidden = true;
+    renderHome(); toast('Тренировка отменена');
+    return;
+  }
+  const ok = await confirmBox({ title: 'Завершить тренировку?', text: `Будет сохранено ${doneSets} подходов.`, okText: 'Завершить' });
+  if (!ok) return;
+  showSummary();
+}
+function showSummary() {
+  const w = state.active;
+  const duration = getElapsed(w);
+  const totalEx = w.exercises.length;
+  const completedEx = w.exercises.filter(ex => ex.completed).length;
+  const doneSets = countDoneSets(w);
+  const volume = workoutVolume(w);
+  let exHtml = '';
+  w.exercises.forEach(ex => {
+    const done = ex.sets.filter(s => s.done);
+    if (done.length === 0 && !ex.completed) return;
+    exHtml += `<div class="summary-ex">
+      <div class="summary-ex-hd">
+        <div class="ex-thumb">${ex.photo ? `<img src="${ex.photo}" alt="">` : `<div class="ex-thumb-ph">${esc(ex.name.charAt(0))}</div>`}</div>
+        <div class="summary-ex-name">${esc(ex.name)}</div>
+        ${ex.completed ? `<span style="font-size:11px;color:var(--accent-2);">✓</span>` : ''}
+      </div>
+      ${ex.sets.map((s, i) => {
+        const label = ex.type === 'weighted' ? `${fmtW(s.weight)} кг × ${s.reps}`
+          : ex.type === 'bodyweight' ? `${s.reps} повт.`
+          : ex.type === 'cardio' ? `${fmtW(s.weight)} км / ${s.reps} мин`
+          : `${s.weight} сек`;
+        return `<div class="summary-set ${s.done ? 'done' : ''}"><span>Подход ${i + 1}</span><span>${label}${s.done ? '' : ' · пропущен'}</span></div>`;
+      }).join('')}
+    </div>`;
+  });
+  $('#summary-body').innerHTML = `
+    <div class="summary-hero">
+      <div class="summary-hero-icon">${ICON.check}</div>
+      <div class="summary-hero-title">Тренировка завершена</div>
+      <div class="summary-hero-sub">${fmtDateFull(w.startTime)}</div>
+    </div>
+    <div class="summary-stats">
+      <div class="summary-stat"><div class="summary-stat-label">Время</div><div class="summary-stat-value">${fmtDur(duration)}</div></div>
+      <div class="summary-stat"><div class="summary-stat-label">Объём</div><div class="summary-stat-value">${fmtVol(volume)}</div></div>
+      <div class="summary-stat"><div class="summary-stat-label">Упражнений</div><div class="summary-stat-value">${completedEx}/${totalEx}</div><div class="summary-stat-sub">выполнено</div></div>
+      <div class="summary-stat"><div class="summary-stat-label">Подходов</div><div class="summary-stat-value">${doneSets}</div><div class="summary-stat-sub">выполнено</div></div>
+    </div>${exHtml}`;
+  $('#overlay-active').hidden = true;
+  $('#overlay-summary').hidden = false;
+  stopRest(true);
+}
+async function saveFinishedWorkout() {
+  const w = state.active; if (!w) return;
+  const workout = {
+    id: w.id, name: w.name || 'Тренировка',
+    startTime: w.startTime, endTime: Date.now(),
+    duration: getElapsed(w), totalPausedMs: w.totalPausedMs || 0,
+    exercises: w.exercises.map(ex => ({ ...ex, sets: ex.sets.filter(s => s.done) }))
+      .filter(ex => ex.sets.length > 0 || ex.completed)
+  };
+  await BCDB.saveWorkout(workout);
+  await BCDB.saveActive(null);
+  await reloadWorkouts();
+  state.active = null;
+  stopWorkoutTimer(); stopRest(true);
+  $('#overlay-summary').hidden = true;
+  renderHome(); toast('Тренировка сохранена');
+  vibrate([25, 50, 25]); switchTab('history');
+}
+async function discardFinishedWorkout() {
+  const ok = await confirmBox({ title: 'Удалить тренировку?', text: 'Все результаты будут потеряны.', okText: 'Удалить', danger: true });
+  if (!ok) return;
+  await BCDB.saveActive(null);
+  state.active = null;
+  stopWorkoutTimer(); stopRest(true);
+  $('#overlay-summary').hidden = true;
+  renderHome(); toast('Тренировка удалена');
+}
+
+function renderHistory() {
+  const workouts = [...state.workouts].sort((a, b) => b.startTime - a.startTime);
+  $('#history-count').textContent = workouts.length ? `${workouts.length} тренировок` : 'Пусто';
+  if (workouts.length === 0) {
+    $('#history-content').innerHTML = `<div class="empty"><div class="empty-icon">${ICON.timer}</div><div class="empty-title">Нет тренировок</div><div class="empty-text">Начните первую тренировку на главном экране</div></div>`;
+    return;
+  }
+  $('#history-content').innerHTML = workouts.map(w => `
+    <div class="card workout-mini" data-open-detail="${w.id}">
+      <div class="workout-mini-title">${esc(w.name)}</div>
+      <div class="workout-mini-date">${fmtDate(w.startTime)}</div>
+      <div class="workout-mini-meta">
+        <span>${w.exercises.length} упр.</span>
+        <span>${countDoneSets(w)} подх.</span>
+        <span>${fmtVol(workoutVolume(w))}</span>
+        <span>${fmtDur(w.duration)}</span>
+      </div>
+    </div>`).join('') + '<div style="height:20px"></div>';
+}
+
+function openDetail(workoutId) {
+  state.currentDetailId = workoutId;
+  const w = state.workouts.find(x => x.id === workoutId); if (!w) return;
+  $('#detail-title').textContent = w.name;
+  let exHtml = '';
+  w.exercises.forEach(ex => {
+    exHtml += `<div class="summary-ex">
+      <div class="summary-ex-hd">
+        <div class="ex-thumb">${ex.photo ? `<img src="${ex.photo}" alt="">` : `<div class="ex-thumb-ph">${esc(ex.name.charAt(0))}</div>`}</div>
+        <div class="summary-ex-name">${esc(ex.name)}</div>
+      </div>
+      ${ex.sets.map((s, i) => {
+        const label = ex.type === 'weighted' ? `${fmtW(s.weight)} кг × ${s.reps}`
+          : ex.type === 'bodyweight' ? `${s.reps} повт.`
+          : ex.type === 'cardio' ? `${fmtW(s.weight)} км / ${s.reps} мин`
+          : `${s.weight} сек`;
+        return `<div class="summary-set ${s.done ? 'done' : ''}"><span>Подход ${i + 1}</span><span>${label}</span></div>`;
+      }).join('')}
+    </div>`;
+  });
+  $('#detail-body').innerHTML = `
+    <div class="detail-meta-grid">
+      <div class="detail-meta-item"><div class="detail-meta-label">Дата</div><div class="detail-meta-value" style="font-size:13px;">${fmtDateFull(w.startTime)}</div></div>
+      <div class="detail-meta-item"><div class="detail-meta-label">Длительность</div><div class="detail-meta-value">${fmtDur(w.duration)}</div></div>
+      <div class="detail-meta-item"><div class="detail-meta-label">Объём</div><div class="detail-meta-value">${fmtVol(workoutVolume(w))}</div></div>
+      <div class="detail-meta-item"><div class="detail-meta-label">Подходов</div><div class="detail-meta-value">${countDoneSets(w)}/${countTotalSets(w)}</div></div>
+    </div>${exHtml}<div style="height:16px"></div>`;
+  $('#overlay-detail').hidden = false;
+}
+async function repeatWorkout() {
+  const w = state.workouts.find(x => x.id === state.currentDetailId); if (!w) return;
+  if (state.active) {
+    const ok = await confirmBox({ title: 'У вас активная тренировка', text: 'Она будет заменена новой. Продолжить?', okText: 'Заменить', danger: true });
+    if (!ok) return;
+  }
+  const now = Date.now();
+  const newW = {
+    id: uid(), name: w.name, startTime: now,
+    paused: false, pausedAt: null, totalPausedMs: 0,
+    exercises: w.exercises.map(ex => ({
+      id: uid(), libraryId: ex.libraryId, name: ex.name,
+      category: ex.category, type: ex.type, photo: ex.photo,
+      sets: ex.sets.map(s => ({ id: uid(), weight: s.weight, reps: s.reps, done: false })),
+      completed: false
+    }))
+  };
+  state.active = newW;
+  await BCDB.saveActive(newW);
+  $('#overlay-detail').hidden = true;
+  openActive(); toast('Тренировка создана заново'); vibrate(15);
+}
+async function deleteWorkout() {
+  if (!state.currentDetailId) return;
+  const ok = await confirmBox({ title: 'Удалить тренировку?', text: 'Запись будет удалена навсегда.', okText: 'Удалить', danger: true });
+  if (!ok) return;
+  await BCDB.deleteWorkout(state.currentDetailId);
+  await reloadWorkouts();
+  $('#overlay-detail').hidden = true;
+  renderHistory(); renderHome(); toast('Тренировка удалена');
+}
+
+function renderStats() {
+  const period = state.statsPeriod;
+  const since = getPeriodStart(period);
+  const inPeriod = state.workouts.filter(w => w.startTime >= since);
+  const totalCount = inPeriod.length;
+  const totalVolume = inPeriod.reduce((s, w) => s + workoutVolume(w), 0);
+  const totalSets = inPeriod.reduce((s, w) => s + countDoneSets(w), 0);
+  const totalTime = inPeriod.reduce((s, w) => s + (w.duration || 0), 0);
+  const exNames = new Set();
+  state.workouts.forEach(w => w.exercises.forEach(ex => {
+    if (ex.sets.some(s => s.done)) exNames.add(ex.name);
+  }));
+  const sortedExNames = [...exNames].sort();
+  let html = `
+    <div class="period-selector">
+      <button data-period="week" class="${period === 'week' ? 'active' : ''}">Неделя</button>
+      <button data-period="month" class="${period === 'month' ? 'active' : ''}">Месяц</button>
+      <button data-period="3month" class="${period === '3month' ? 'active' : ''}">3 мес</button>
+      <button data-period="all" class="${period === 'all' ? 'active' : ''}">Всё</button>
+    </div>
+    <div class="stats-big-grid">
+      <div class="stat-mini"><div class="stat-mini-label">Тренировок</div><div class="stat-mini-value">${totalCount}</div></div>
+      <div class="stat-mini"><div class="stat-mini-label">Объём</div><div class="stat-mini-value">${fmtVol(totalVolume)}</div></div>
+      <div class="stat-mini"><div class="stat-mini-label">Подходов</div><div class="stat-mini-value">${totalSets}</div></div>
+      <div class="stat-mini"><div class="stat-mini-label">Время</div><div class="stat-mini-value">${totalTime ? fmtDur(totalTime) : '0'}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd">Объём по ${period === 'week' ? 'дням' : period === 'all' ? 'месяцам' : 'неделям'}</div>
+      <div class="chart-wrap"><canvas id="chart-volume"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-hd">Прогресс упражнения</div>
+      ${sortedExNames.length === 0 ? '<div class="empty-text">Нет данных</div>' :
+        `<select class="select" id="exercise-select">${sortedExNames.map(n =>
+          `<option value="${esc(n)}" ${state.statsExercise === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`}
+      <div class="chart-wrap"><canvas id="chart-exercise"></canvas></div>
+      <div class="pr-block" id="pr-block"></div>
+    </div>
+    <div style="height:20px"></div>`;
+  $('#stats-content').innerHTML = html;
+  $$('.period-selector button').forEach(b => {
+    b.onclick = () => { state.statsPeriod = b.dataset.period; renderStats(); };
+  });
+  const sel = $('#exercise-select');
+  if (sel) {
+    if (!state.statsExercise || !sortedExNames.includes(state.statsExercise)) {
+      state.statsExercise = sortedExNames[0]; sel.value = state.statsExercise;
+    }
+    sel.onchange = (e) => { state.statsExercise = e.target.value; renderExerciseChart(); };
+  }
+  renderVolumeChart(inPeriod, period);
+  renderExerciseChart();
+}
+function getPeriodStart(period) {
+  const now = Date.now();
+  switch (period) {
+    case 'week': return now - 7 * 86400000;
+    case 'month': return now - 30 * 86400000;
+    case '3month': return now - 90 * 86400000;
+    case 'all': return 0;
+    default: return now - 30 * 86400000;
+  }
+}
+function buildBuckets(period) {
+  const now = new Date();
+  const buckets = [];
+  if (period === 'week') {
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const end = new Date(d); end.setHours(23, 59, 59, 999);
+      buckets.push({ start: d.getTime(), end: end.getTime(), label: ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()] });
+    }
+  } else if (period === 'month') {
+    for (let i = 3; i >= 0; i--) {
+      const end = new Date(now); end.setDate(end.getDate() - i * 7); end.setHours(23, 59, 59, 999);
+      const start = new Date(end); start.setDate(start.getDate() - 6); start.setHours(0, 0, 0, 0);
+      buckets.push({ start: start.getTime(), end: end.getTime(), label: `${start.getDate()}–${end.getDate()}` });
+    }
+  } else if (period === '3month') {
+    for (let i = 12; i >= 0; i--) {
+      const end = new Date(now); end.setDate(end.getDate() - i * 7); end.setHours(23, 59, 59, 999);
+      const start = new Date(end); start.setDate(start.getDate() - 6); start.setHours(0, 0, 0, 0);
+      buckets.push({ start: start.getTime(), end: end.getTime(), label: `${start.getDate()}.${pad2(start.getMonth()+1)}` });
+    }
+  } else {
+    let earliest = Date.now();
+    state.workouts.forEach(w => { if (w.startTime < earliest) earliest = w.startTime; });
+    const start = new Date(earliest); start.setDate(1); start.setHours(0, 0, 0, 0);
+    const cur = new Date(start);
+    const months = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+    while (cur <= now) {
+      const end = new Date(cur.getFullYear(), cur.getMonth() + 1, 0, 23, 59, 59, 999);
+      buckets.push({ start: cur.getTime(), end: end.getTime(), label: `${months[cur.getMonth()]} ${String(cur.getFullYear()).slice(2)}` });
+      cur.setMonth(cur.getMonth() + 1);
+    }
+  }
+  return buckets;
+}
+function renderVolumeChart(workouts, period) {
+  const canvas = document.getElementById('chart-volume'); if (!canvas) return;
+  if (state.charts.volume) { state.charts.volume.destroy(); state.charts.volume = null; }
+  if (!window.Chart) {
+    canvas.parentElement.innerHTML = '<div class="empty-text" style="text-align:center;padding:40px 0;">Графики недоступны офлайн</div>';
+    return;
+  }
+  const buckets = buildBuckets(period);
+  const data = buckets.map(b => Math.round(workouts
+    .filter(w => w.startTime >= b.start && w.startTime <= b.end)
+    .reduce((s, w) => s + workoutVolume(w), 0)));
+  if (data.every(v => v === 0)) {
+    canvas.parentElement.innerHTML = '<div class="empty-text" style="text-align:center;padding:40px 0;">Нет данных за период</div>';
+    return;
+  }
+  state.charts.volume = new Chart(canvas, {
+    type: 'bar',
+    data: { labels: buckets.map(b => b.label),
+      datasets: [{ data, backgroundColor: 'rgba(138,82,201,0.75)', borderWidth: 0, borderRadius: 6, barPercentage: 0.65, categoryPercentage: 0.75 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(28,17,54,0.96)', borderColor: 'rgba(138,82,201,0.4)', borderWidth: 1, padding: 10, cornerRadius: 8, displayColors: false, callbacks: { label: (c) => fmtVol(c.parsed.y) } } },
+      scales: { x: { grid: { display: false }, ticks: { color: 'rgba(180,165,204,0.65)', font: { size: 10 }, maxRotation: 0 } },
+        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(180,165,204,0.65)', font: { size: 10 }, maxTicksLimit: 5 } } } }
+  });
+}
+function renderExerciseChart() {
+  const canvas = document.getElementById('chart-exercise');
+  const prBlock = $('#pr-block');
+  if (!canvas || !prBlock) return;
+  if (state.charts.exercise) { state.charts.exercise.destroy(); state.charts.exercise = null; }
+  const exName = state.statsExercise;
+  if (!exName) {
+    canvas.parentElement.innerHTML = '<div class="empty-text" style="text-align:center;padding:40px 0;">Нет данных</div>';
+    prBlock.innerHTML = '';
+    return;
+  }
+  const since = getPeriodStart(state.statsPeriod);
+  const workouts = state.workouts.filter(w => w.startTime >= since).sort((a, b) => a.startTime - b.startTime);
+  const points = [];
+  let best = null;
+  workouts.forEach(w => {
+    let maxWeight = 0;
+    w.exercises.forEach(ex => {
+      if (ex.name !== exName) return;
+      ex.sets.forEach(s => {
+        if (!s.done) return;
+        const weight = parseFloat(s.weight) || 0;
+        const reps = parseInt(s.reps) || 0;
+        if (weight > maxWeight) maxWeight = weight;
+        if (weight > 0 && (!best || weight > best.weight || (weight === best.weight && reps > best.reps))) best = { weight, reps };
+      });
+    });
+    if (maxWeight > 0) points.push({ date: w.startTime, weight: maxWeight });
+  });
+  if (best) {
+    prBlock.innerHTML = `
+      <div class="pr-line"><span>Личный рекорд</span><strong>${fmtW(best.weight)} кг × ${best.reps}</strong></div>
+      <div class="pr-line"><span>Тренировок</span><strong>${points.length}</strong></div>`;
+  } else { prBlock.innerHTML = ''; }
+  if (!window.Chart) {
+    canvas.parentElement.innerHTML = '<div class="empty-text" style="text-align:center;padding:40px 0;">Графики недоступны офлайн</div>';
+    return;
+  }
+  if (points.length === 0) {
+    canvas.parentElement.innerHTML = '<div class="empty-text" style="text-align:center;padding:40px 0;">Нет данных за период</div>';
+    return;
+  }
+  state.charts.exercise = new Chart(canvas, {
+    type: 'line',
+    data: { labels: points.map(p => { const d = new Date(p.date); return `${d.getDate()}.${pad2(d.getMonth()+1)}`; }),
+      datasets: [{ data: points.map(p => p.weight), borderColor: '#8A52C9', backgroundColor: 'rgba(138,82,201,0.15)', borderWidth: 2.5, pointBackgroundColor: '#A277FF', pointBorderColor: '#8A52C9', pointRadius: 4, pointHoverRadius: 6, tension: 0.35, fill: true }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(28,17,54,0.96)', borderColor: 'rgba(138,82,201,0.4)', borderWidth: 1, padding: 10, cornerRadius: 8, displayColors: false, callbacks: { label: (c) => `${fmtW(c.parsed.y)} кг` } } },
+      scales: { x: { grid: { display: false }, ticks: { color: 'rgba(180,165,204,0.65)', font: { size: 10 }, maxRotation: 0 } },
+        y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(180,165,204,0.65)', font: { size: 10 }, callback: (v) => v + ' кг' } } } }
+  });
+}
+
+function renderProfile() {
+  const ageLabel = state.settings.userAge ? `${state.settings.userAge} лет` : 'Не указан';
+  $('#profile-content').innerHTML = `
+    <div class="card">
+      <div class="card-hd">Личные данные</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding: 0 4px;">
+        <div style="font-size:15px; font-weight:600;">${state.settings.userName || 'Атлет'}</div>
+        <div style="font-size:13px; color:var(--text-secondary);">${ageLabel}</div>
+      </div>
+      <button class="btn-secondary" id="btn-edit-profile">Редактировать профиль</button>
+    </div>
+    <div class="card">
+      <div class="card-hd">Библиотека упражнений</div>
+      <div class="progress-label" style="margin-bottom:12px;">${state.library.length} упражнений</div>
+      <button class="btn-secondary" id="btn-open-library">Управление библиотекой</button>
+      <button class="btn-secondary" id="btn-create-ex-profile" style="margin-top:8px;">+ Создать упражнение</button>
+    </div>
+    <div class="card">
+      <div class="card-hd">Данные</div>
+      <button class="btn-secondary" id="btn-export">Экспорт (JSON)</button>
+      <button class="btn-secondary" id="btn-import" style="margin-top:8px;">Импорт (JSON)</button>
+      <input type="file" accept=".json,application/json" id="file-import" hidden>
+      <button class="btn-danger-outline" id="btn-clear-all" style="margin-top:8px;">Удалить все данные</button>
+    </div>
+    <div class="card">
+      <div class="card-hd">О приложении</div>
+      <div style="font-size:13px;line-height:1.6;color:var(--text-secondary);">
+        <strong style="color:var(--accent-2);">BC SPORT</strong> — персональный фитнес-трекер.<br>
+        Версия 1.1 · Все данные хранятся локально на устройстве.
+      </div>
+    </div>
+    <div style="height:20px"></div>`;
+  $('#btn-edit-profile').onclick = () => showOnboarding(true);
+  $('#btn-open-library').onclick = () => openPicker('manage');
+  $('#btn-create-ex-profile').onclick = () => openEditor(null, 'profile');
+  $('#btn-export').onclick = exportData;
+  $('#btn-import').onclick = () => $('#file-import').click();
+  $('#file-import').onchange = (e) => { const f = e.target.files[0]; if (f) importData(f); e.target.value = ''; };
+  $('#btn-clear-all').onclick = clearAllData;
+}
+function exportData() {
+  const data = { version: 1, exportedAt: new Date().toISOString(),
+    workouts: state.workouts, library: state.library, settings: state.settings };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bcsport-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Файл сохранён');
+}
+async function importData(file) {
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.workouts) || !Array.isArray(data.library)) throw new Error('Неверный формат файла');
+    const ok = await confirmBox({ title: 'Импортировать данные?', text: `Тренировок: ${data.workouts.length}, упражнений: ${data.library.length}. Текущие данные будут заменены.`, okText: 'Импортировать', danger: true });
+    if (!ok) return;
+    await BCDB.clearAll();
+    for (const ex of data.library) await BCDB.saveExercise(ex);
+    for (const w of data.workouts) await BCDB.saveWorkout(w);
+    if (data.settings) await BCDB.saveSettings(data.settings);
+    await reloadLibrary(); await reloadWorkouts();
+    state.settings = await BCDB.getSettings();
+    renderProfile(); renderHome();
+    toast('Данные импортированы');
+  } catch (e) { console.error(e); toast('Ошибка импорта: ' + e.message); }
+}
+async function clearAllData() {
+  const ok = await confirmBox({ title: 'Удалить все данные?', text: 'Все тренировки и библиотека будут безвозвратно удалены.', okText: 'Удалить всё', danger: true });
+  if (!ok) return;
+  await BCDB.clearAll();
+  state.active = null; state.workouts = []; state.library = [];
+  await BCDB.seedLibraryIfEmpty();
+  await reloadLibrary();
+  renderProfile(); renderHome(); renderHistory(); renderStats();
+  toast('Все данные удалены');
+}
+
+async function reloadLibrary() { state.library = await BCDB.getLibrary(); }
+async function reloadWorkouts() {
+  state.workouts = await BCDB.getWorkouts();
+  state.workouts.sort((a, b) => a.startTime - b.startTime);
+}
+
+/* ==================== ONBOARDING LOGIC ==================== */
+function showOnboarding(isEdit = false) {
+  $('#overlay-onboarding').hidden = false;
+  $('#onb-name').value = state.settings.userName || '';
+  $('#onb-age').value = state.settings.userAge || '';
+  if (isEdit) {
+    $('#btn-onb-save').textContent = 'Сохранить';
+  } else {
+    $('#btn-onb-save').textContent = 'Продолжить';
+  }
+  setTimeout(() => { try { $('#onb-name').focus(); } catch(e){} }, 150);
+}
+
+async function saveOnboarding() {
+  const name = $('#onb-name').value.trim();
+  const age = parseInt($('#onb-age').value);
+  if (!name) { toast('Введите имя'); return; }
+  
+  state.settings.userName = name;
+  state.settings.userAge = isNaN(age) ? null : age;
+  await BCDB.saveSettings(state.settings);
+  
+  $('#overlay-onboarding').hidden = true;
+  vibrate(15);
+  renderHome();
+  renderProfile();
+  if (state.tab !== 'home') switchTab('home');
+}
+
+/* ==================== INIT & LISTENERS ==================== */
+function setupListeners() {
+  $$('.bottom-nav button').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+  
+  $('#btn-onb-save').onclick = saveOnboarding;
+
+  $('#btn-close-active').onclick = closeActive;
+  $('#btn-pause').onclick = togglePause;
+  $('#btn-add-ex').onclick = () => openPicker('pick');
+  $('#btn-finish-workout').onclick = finishWorkout;
+  $('#btn-open-rest').onclick = () => {
+    if (state.rest) $('#rest-panel').hidden = false;
+    else startRest(state.settings.restDefault);
+  };
+  $('#active-name').oninput = (e) => {
+    if (state.active) { state.active.name = e.target.value; saveActiveDebounced(); }
+  };
+  const body = $('#active-body');
+  body.addEventListener('input', (e) => {
+    const t = e.target;
+    const exId = t.dataset.ex; const setId = t.dataset.set; const field = t.dataset.field;
+    if (!exId || !state.active) return;
+    const ex = state.active.exercises.find(x => x.id === exId); if (!ex) return;
+    if (field === 'name') { ex.name = t.value; saveActiveDebounced(); }
+    else if (setId && (field === 'weight' || field === 'reps')) {
+      const s = ex.sets.find(x => x.id === setId);
+      if (s) { s[field] = t.value; saveActiveDebounced(); }
+    }
+  });
+  body.addEventListener('click', (e) => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    if (btn.dataset.addSet) addSetToExercise(btn.dataset.addSet);
+    else if (btn.dataset.copySet) copyLastSet(btn.dataset.copySet);
+    else if (btn.dataset.toggleSet) toggleSet(btn.dataset.toggleSet, btn.dataset.ex);
+    else if (btn.dataset.deleteEx) deleteExercise(btn.dataset.deleteEx);
+    else if (btn.dataset.move) moveExercise(btn.dataset.ex, btn.dataset.move);
+    else if (btn.dataset.completeEx) completeExercise(btn.dataset.completeEx);
+  });
+  $('#btn-close-picker').onclick = () => { $('#overlay-picker').hidden = true; };
+  $('#btn-create-ex').onclick = () => openEditor(null, 'picker');
+  $('#picker-search').oninput = renderPickerList;
+  $('#picker-categories').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    state.pickerCategory = chip.dataset.cat;
+    renderPickerCategories(); renderPickerList();
+  });
+  $('#picker-list').addEventListener('click', (e) => {
+    const favBtn = e.target.closest('[data-fav]');
+    if (favBtn) { e.stopPropagation(); toggleFav(favBtn.dataset.fav); return; }
+    const item = e.target.closest('[data-pick]'); if (!item) return;
+    const libEx = state.library.find(x => x.id === item.dataset.pick); if (!libEx) return;
+    if (state.pickerMode === 'manage') openEditor(libEx.id, 'picker');
+    else if (state.active) openConfig(libEx);
+  });
+  $('#btn-close-editor').onclick = () => {
+    $('#overlay-editor').hidden = true;
+    if (state.editOrigin === 'picker') {
+      $('#overlay-picker').hidden = false;
+      if (state.pickerSnapshot) {
+        $('#picker-search').value = state.pickerSnapshot.search;
+        state.pickerCategory = state.pickerSnapshot.category;
+        state.pickerSnapshot = null;
+        renderPickerCategories();
+      }
+      renderPickerList();
+    }
+  };
+  $('#btn-save-ex').onclick = saveEditor;
+  $('#btn-delete-ex').onclick = deleteEditorExercise;
+  const photoUploader = $('#photo-uploader');
+  const photoInput = $('#photo-input');
+  photoUploader.onclick = (e) => { if (e.target.closest('#photo-remove')) return; photoInput.click(); };
+  photoInput.onchange = (e) => { const f = e.target.files[0]; if (f) handlePhotoFile(f); e.target.value = ''; };
+  $('#photo-remove').onclick = (e) => {
+    e.stopPropagation();
+    state.editPhoto = null;
+    $('#photo-preview').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;opacity:.5;"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Добавить фото</span>`;
+    $('#photo-remove').hidden = true;
+  };
+  $('#btn-close-config').onclick = closeConfig;
+  $('#btn-config-confirm').onclick = confirmConfig;
+  $('#btn-save-workout').onclick = saveFinishedWorkout;
+  $('#btn-discard-workout').onclick = discardFinishedWorkout;
+  $('#btn-close-detail').onclick = () => { $('#overlay-detail').hidden = true; };
+  $('#btn-delete-workout').onclick = deleteWorkout;
+  $('#btn-repeat-workout').onclick = repeatWorkout;
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-open-detail]');
+    if (item) openDetail(item.dataset.openDetail);
+  });
+  $('#btn-close-rest').onclick = () => stopRest();
+  $('#btn-rest-pause').onclick = toggleRestPause;
+  $('#btn-rest-skip').onclick = () => { stopRest(); vibrate(10); };
+  $('#rest-presets').addEventListener('click', (e) => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    startRest(parseInt(btn.dataset.sec)); vibrate(10);
+  });
+  $('#rest-custom-start').onclick = () => {
+    const val = parseInt($('#rest-custom-input').value);
+    if (val > 0) { startRest(val); $('#rest-custom-input').value = ''; }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveActiveNow(); });
+  window.addEventListener('pagehide', saveActiveNow);
+}
+
+function injectManifest() {
+  try {
+    const manifest = {
+      name: 'BC SPORT — Тренировки',
+      short_name: 'BC SPORT',
+      description: 'Персональный фитнес-трекер',
+      start_url: './',
+      scope: './',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#130A26',
+      theme_color: '#130A26',
+      lang: 'ru',
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23130A26'/%3E%3Ctext x='256' y='340' font-family='sans-serif' font-size='220' font-weight='800' fill='%23A277FF' text-anchor='middle'%3EBC%3C/text%3E%3C/svg%3E",
+        sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable'
+      }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel = 'manifest'; link.href = url;
+    document.head.appendChild(link);
+  } catch (e) { /* silent */ }
+}
+
+async function init() {
+  try {
+    await BCDB.open();
+    await BCDB.seedLibraryIfEmpty();
+    state.settings = await BCDB.getSettings();
+    await reloadLibrary();
+    await reloadWorkouts();
+    state.active = await BCDB.getActive();
+
+    if (window.Chart) {
+      Chart.defaults.color = 'rgba(180,165,204,0.7)';
+      Chart.defaults.borderColor = 'rgba(162,119,255,0.15)';
+      Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, sans-serif";
+    }
+
+    injectManifest();
+    setupListeners();
+    renderHome();
+
+    // Если имя не задано — показываем экран приветствия
+    if (!state.settings.userName) {
+      showOnboarding(false);
+    }
+
+  } catch (e) {
+    console.error('Init failed:', e);
+    document.body.innerHTML = `<div style="padding:40px;color:#fff;font-family:sans-serif;">
+      <h2>Ошибка инициализации</h2><p>${e.message}</p>
+      <p style="color:#B4A5CC;font-size:13px;">Убедитесь, что приложение открыто в браузере, поддерживающем IndexedDB (Safari, Chrome).</p>
+    </div>`;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
